@@ -1,0 +1,60 @@
+name: "[Release] Create release"
+# Cuts a release from Claude Code on the web: the /release skill dispatches this workflow
+# because web sessions cannot create tags or releases themselves. From a laptop the skill
+# still creates the release directly. The logic lives in the shared workflow.
+#
+# A release created by this workflow (GITHUB_TOKEN) does not fire publish.yml's `release`
+# trigger, so the shared workflow dispatches publish.yml itself (other-workflow) with
+# version=<tag>.
+run-name: "Release ${{ inputs.tag }} by @${{ github.actor }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to create: v<package.json version>, e.g. v0.4.0"
+        required: true
+        type: string
+      sha:
+        description: "Full commit SHA to release"
+        required: true
+        type: string
+      title:
+        description: "Release title"
+        required: true
+        type: string
+      notes:
+        description: "Release notes (Markdown)"
+        required: false
+        type: string
+      branch:
+        description: "Branch the commit must be on"
+        required: false
+        type: string
+        default: main
+
+permissions: {}
+
+concurrency:
+  group: release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    permissions:
+      contents: write # create the tag and release
+      actions: write # start publish.yml
+    uses: paywatchglobal/Paywatch-DevOps-Automation/.github/workflows/automation-create-release.yml@main
+    with:
+      tag: ${{ inputs.tag }}
+      sha: ${{ inputs.sha }}
+      title: ${{ inputs.title }}
+      notes: ${{ inputs.notes }}
+      branch: ${{ inputs.branch }}
+      # Public repository: GitHub-hosted runner, not the private self-hosted pool
+      # (the job only needs curl and jq).
+      runs-on: ubuntu-latest
+      # npm package, no staging/production deploys. v<version> tags publish to npm.
+      staging-workflow: ""
+      production-workflow: ""
+      other-workflow: publish.yml

@@ -1,0 +1,57 @@
+{
+    "name": "@paywatchglobal/n8n-nodes-outlook-plus",
+    "version": "0.1.0",
+    "description": "n8n community node for Outlook / Exchange Online mail through Microsoft Graph, with workflow-bound Azure workload identity or an app registration, limited to an allow-list of mailboxes",
+    "license": "MIT",
+    "homepage": "https://github.com/paywatchglobal/n8n-nodes-outlook-plus",
+    "keywords": [
+        "n8n-community-node-package",
+        "outlook",
+        "microsoft-graph",
+        "exchange-online",
+        "workload-identity"
+    ],
+    "author": {
+        "name": "Asyrique Thevendran",
+        "email": "asyrique.thevendran@paywatchglobal.com"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/paywatchglobal/n8n-nodes-outlook-plus.git"
+    },
+    "scripts": {
+        "build": "n8n-node build",
+        "build:watch": "tsc --watch",
+        "dev": "n8n-node dev",
+        "lint": "n8n-node lint",
+        "lint:fix": "n8n-node lint --fix",
+        "test": "npm run build && node --test \"test/**/*.test.mjs\""
+    },
+    "files": [
+        "dist"
+    ],
+    "n8n": {
+        "n8nNodesApiVersion": 1,
+        "strict": false,
+        "credentials": [
+            "dist/credentials/OutlookPlusAppApi.credentials.js",
+            "dist/credentials/PaywatchWorkloadIdentityApi.credentials.js"
+        ],
+        "nodes": [
+            "dist/nodes/OutlookPlus/OutlookPlus.node.js"
+        ]
+    },
+    "dependencies": {
+        "@azure/core-auth": "^1.11.0",
+        "@azure/identity": "^4.14.1"
+    },
+    "devDependencies": {
+        "@n8n/node-cli": "^0.58.8",
+        "eslint": "^10.16.0",
+        "prettier": "^3.10.1",
+        "typescript": "^6.0.3"
+    },
+    "peerDependencies": {
+        "n8n-workflow": "*"
+    }
+}
